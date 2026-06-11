@@ -1,4 +1,4 @@
-# lit-app
+# Marginalia
 
 ## Project Overview
 
