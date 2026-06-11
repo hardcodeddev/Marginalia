@@ -1,0 +1,15 @@
+:3000 {
+	root * /srv
+
+	# Proxy API calls to the backend, stripping the /api prefix
+	# to match the dev-server rewrite in vite.config.ts.
+	handle_path /api/* {
+		reverse_proxy api:8080
+	}
+
+	# Serve static files, falling back to index.html for SPA routing.
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}
