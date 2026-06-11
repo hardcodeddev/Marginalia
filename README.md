@@ -33,22 +33,56 @@ The application follows a client-server architecture:
 ## Getting Started
 
 ### Prerequisites
-1. Docker Desktop
+1. Podman and Podman Compose (or Docker Desktop)
 2. .NET 10 SDK
 3. Node.js (for Vite frontend)
 4. Visual Studio Code or your preferred IDE
 
-### Running the Application
+### Running the Application with Podman (local development)
 
-1. **Start all services with Docker Compose:**
+This project is configured to run with **Podman** using the same
+`docker-compose.yml`. Podman is daemonless and rootless by default, which
+makes it a convenient choice for local development.
+
+1. **Install Podman and the Compose provider:**
    ```bash
-   docker-compose up
+   # macOS (Homebrew)
+   brew install podman podman-compose
+
+   # Fedora / RHEL
+   sudo dnf install podman podman-compose
+
+   # Debian / Ubuntu
+   sudo apt install podman podman-compose
    ```
 
-2. **Access the application:**
+2. **Initialize and start the Podman machine** (macOS/Windows only — Linux
+   runs Podman natively and can skip this step):
+   ```bash
+   podman machine init
+   podman machine start
+   ```
+
+3. **Build and start all services:**
+   ```bash
+   podman compose up --build
+   ```
+   > If `podman compose` is not available, use the standalone CLI:
+   > `podman-compose up --build`
+
+4. **Access the application:**
    - Frontend: http://localhost:3000
    - API Documentation: http://localhost:8080/swagger
    - PostgreSQL: localhost:5432 (credentials in docker-compose.yml)
+
+5. **Stop and clean up:**
+   ```bash
+   podman compose down          # stop containers
+   podman compose down -v       # also remove the postgres volume
+   ```
+
+> **Using Docker instead?** The same file works with Docker — substitute
+> `docker compose` for `podman compose` in any command above.
 
 ### Development
 
@@ -109,7 +143,15 @@ To extend this application:
 ## Troubleshooting
 
 If you encounter issues:
-1. Ensure Docker Desktop is running
+1. Ensure the Podman machine is running (`podman machine list`); on Linux,
+   ensure the Podman socket/service is available
 2. Check that all ports (3000, 8080, 5432) are available
 3. Verify your .NET SDK and Node.js installations
-4. Run `docker-compose down -v && docker-compose up` to restart containers
+4. Run `podman compose down -v && podman compose up --build` to rebuild and
+   restart containers
+5. If the frontend shows `Unexpected token '<' ... is not valid JSON`,
+   the `/api` requests aren't reaching the backend — rebuild the frontend
+   image so the Caddy reverse proxy config is picked up
+6. On rootless Podman, if binding a port below 1024 fails, either use the
+   mapped ports above (all are >1024) or adjust
+   `net.ipv4.ip_unprivileged_port_start`
