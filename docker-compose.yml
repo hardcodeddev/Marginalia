@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    container_name: lit-app-postgres
+    environment:
+      POSTGRES_DB: litappdb
+      POSTGRES_USER:postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - lit-app-network
+
+  # .NET Backend API
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: lit-app-api
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=litappdb;Username=postgres;Password=password
+    depends_on:
+      - postgres
+    networks:
+      - lit-app-network
+
+  # Frontend Vite App (optional, can be run separately)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: lit-app-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    networks:
+      - lit-app-network
+
+volumes:
+  postgres_data:
+
+networks:
+  lit-app-network:
+    driver: bridge

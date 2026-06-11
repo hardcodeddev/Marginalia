@@ -1,0 +1,6 @@
+@LitApp.Api_HostAddress = http://localhost:5108
+
+GET {{LitApp.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
